@@ -1,0 +1,10 @@
+{
+  "name": "ConvoMag ",
+  "description": "A real-time multimodal audio overlay integrating digital media canvas layouts with the Gemini Live API conversational agent.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
