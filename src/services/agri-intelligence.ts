@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
-import { db } from "../db/index.ts";
-import * as schema from "../db/schema.ts";
+import { db } from "../db/index";
+import * as schema from "../db/schema";
 import { sql, eq } from "drizzle-orm";
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });

@@ -965,7 +965,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
             <button 
               onClick={() => runSyncForMags(mags)} 
               disabled={isBatchSyncing}
-              className="px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest bg-zinc-900 text-white hover:bg-zinc-800 shadow-xl shadow-zinc-200 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+              className="px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest bg-[#00c896] text-[#050505] hover:bg-[#00a87a] shadow-xl shadow-[#00c896]/20 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
               {isBatchSyncing ? <Loader2 className="animate-spin inline mr-2" size={14} /> : null}
               Start Deployment
@@ -2632,17 +2632,17 @@ This publication contains live, interactive text layouts, custom speech soundsca
       />
 
       {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-950/60 backdrop-blur-xl animate-in fade-in duration-300">
-          <div className="bg-white border border-zinc-200/50 rounded-[2rem] w-full max-w-xl max-h-[95vh] sm:max-h-[90vh] shadow-[0_32px_64px_rgba(0,0,0,0.1)] overflow-hidden flex flex-col scale-100">
+        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="bg-[#0A0A0A] border border-white/10 rounded-[2rem] w-full max-w-xl max-h-[95vh] sm:max-h-[90vh] shadow-2xl overflow-hidden flex flex-col scale-100">
             
             {/* Modal Header */}
-            <div className="flex justify-between items-center p-6 sm:p-8 bg-zinc-50/50 border-b border-zinc-100">
+            <div className="flex justify-between items-center p-6 sm:p-8 bg-white/5 border-b border-white/5">
               <div className="flex items-center gap-5">
-                <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-zinc-200/60">
-                   <Upload className="text-zinc-800" size={22} strokeWidth={1.5} />
+                <div className="w-12 h-12 rounded-2xl bg-[#0A0A0A] shadow-sm flex items-center justify-center border border-white/10">
+                   <Upload className="text-zinc-400" size={22} strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="font-serif italic text-2xl text-zinc-900 tracking-tight leading-none mb-1.5">
+                  <h3 className="font-serif italic text-2xl text-gray-100 tracking-tight leading-none mb-1.5">
                     {uploadStep === "select" ? "Global Sync Editor" : "Publication Settings"}
                   </h3>
                   <p className="text-zinc-500 text-[10px] uppercase font-bold tracking-widest leading-none">Step {uploadStep === "select" ? "1" : "2"} of 2</p>
@@ -2651,7 +2651,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
               {uploadStep !== "processing" && (
                 <button
                   onClick={() => setIsUploadModalOpen(false)}
-                  className="text-zinc-400 hover:text-zinc-900 p-2 hover:bg-zinc-200/50 rounded-full transition-colors cursor-pointer"
+                  className="text-zinc-500 hover:text-zinc-300 p-2 hover:bg-[#1A1A1A]/10 rounded-full transition-colors cursor-pointer"
                 >
                   <X size={20} />
                 </button>
@@ -2659,19 +2659,19 @@ This publication contains live, interactive text layouts, custom speech soundsca
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 sm:p-8 flex-1 overflow-y-auto custom-scrollbar bg-white">
+            <div className="p-6 sm:p-8 flex-1 overflow-y-auto custom-scrollbar bg-[#050505]">
               {uploadStep === "select" && (
                 <div className="space-y-8">
                   
                   {/* Source Toggle */}
-                  <div className="flex bg-zinc-100/80 p-1.5 rounded-2xl border border-zinc-200/50 shadow-inner">
+                  <div className="flex bg-white/5 p-1.5 rounded-2xl border border-white/10 shadow-inner">
                     <button
                       type="button"
                       onClick={() => {
                         setUploadSource("pdf");
                         setPdfUrl("");
                       }}
-                      className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${uploadSource === "pdf" ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/80" : "text-zinc-500 hover:text-zinc-700"}`}
+                      className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${uploadSource === "pdf" ? "bg-[#0A0A0A] text-zinc-200 shadow-sm border border-white/10" : "text-zinc-500 hover:text-zinc-300"}`}
                     >
                       PDF Document
                     </button>
@@ -2681,7 +2681,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
                         setUploadSource("slides");
                         setPdfUrl("");
                       }}
-                      className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${uploadSource === "slides" ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/80" : "text-zinc-500 hover:text-zinc-700"}`}
+                      className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${uploadSource === "slides" ? "bg-[#0A0A0A] text-zinc-200 shadow-sm border border-white/10" : "text-zinc-500 hover:text-zinc-300"}`}
                     >
                       Google Slides
                     </button>
@@ -2701,12 +2701,12 @@ This publication contains live, interactive text layouts, custom speech soundsca
                           ? "e.g. Sales Presentation Q3"
                           : "e.g. Spring Catalog 2025"
                       }
-                      className="w-full bg-transparent border-b-2 border-zinc-200 px-0 py-3 text-xl font-serif text-zinc-900 placeholder:text-zinc-300 focus:border-zinc-900 focus:outline-none transition-all"
+                      className="w-full bg-transparent border-b-2 border-white/10 px-0 py-3 text-xl font-serif text-gray-100 placeholder:text-zinc-600 focus:border-[#00c896] focus:outline-none transition-all"
                     />
                   </div>
 
                   {uploadSource === "pdf" ? (
-                    <div className="space-y-6 pt-4 border-t border-zinc-100">
+                    <div className="space-y-6 pt-4 border-t border-white/10">
                       <div className="space-y-3">
                         <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
                           PDF Document Link
@@ -2716,11 +2716,11 @@ This publication contains live, interactive text layouts, custom speech soundsca
                           value={pdfUrl}
                           onChange={(e) => setPdfUrl(e.target.value)}
                           placeholder="https://example.com/magazine.pdf"
-                          className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm font-mono text-zinc-700 focus:border-zinc-400 focus:outline-none transition-all"
+                          className="w-full bg-[#0A0A0A] border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-zinc-300 focus:border-[#00c896] focus:outline-none transition-all"
                         />
                       </div>
                       
-                      <div className="border border-dashed border-zinc-300 rounded-3xl p-10 text-center hover:border-zinc-500 hover:bg-zinc-50 transition-colors cursor-pointer relative group">
+                      <div className="border border-dashed border-white/20 rounded-3xl p-10 text-center hover:border-[#00c896] hover:bg-white/5 transition-colors cursor-pointer relative group">
                         <input
                           type="file"
                           accept="application/pdf"
@@ -2739,10 +2739,10 @@ This publication contains live, interactive text layouts, custom speech soundsca
                             }
                           }}
                         />
-                        <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 border border-zinc-200 transition-transform group-hover:scale-110">
-                          <FileText className="text-zinc-500" size={20} strokeWidth={1.5} />
+                        <div className="w-12 h-12 bg-[#0A0A0A] rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 border border-white/10 transition-transform group-hover:scale-110">
+                          <FileText className="text-zinc-400" size={20} strokeWidth={1.5} />
                         </div>
-                        <p className="text-sm font-semibold text-zinc-900">
+                        <p className="text-sm font-semibold text-gray-100">
                           Click to upload file
                         </p>
                         <p className="text-xs text-zinc-500 mt-1 font-medium">
@@ -2751,7 +2751,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-6 pt-4 border-t border-zinc-100">
+                    <div className="space-y-6 pt-4 border-t border-white/10">
                       <div className="space-y-3">
                         <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
                           Google Presentation Key
@@ -2770,18 +2770,18 @@ This publication contains live, interactive text layouts, custom speech soundsca
                             }
                           }}
                           placeholder="Paste URL here..."
-                          className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm font-mono text-zinc-700 focus:border-zinc-400 focus:outline-none transition-all"
+                          className="w-full bg-[#0A0A0A] border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-zinc-300 focus:border-[#00c896] focus:outline-none transition-all"
                         />
                         <p className="text-[11px] text-zinc-400 font-medium pt-1">
-                          Ensure share setting is exactly <span className="text-zinc-900 font-bold">"Anyone with the link can view"</span>
+                          Ensure share setting is exactly <span className="text-gray-100 font-bold">"Anyone with the link can view"</span>
                         </p>
                       </div>
 
-                      <div className="bg-zinc-50 border border-zinc-200 p-5 rounded-2xl flex gap-3 text-sm">
-                         <Sparkles className="text-zinc-400 shrink-0 mt-0.5" size={16} />
+                      <div className="bg-[#0A0A0A] border border-white/10 p-5 rounded-2xl flex gap-3 text-sm">
+                         <Sparkles className="text-zinc-500 shrink-0 mt-0.5" size={16} />
                          <div>
-                            <p className="font-semibold text-zinc-900 mb-1">Power Tip</p>
-                            <p className="text-zinc-600 font-medium">Open PowerPoint files in Slides and select <span className="text-zinc-900 bg-zinc-200/50 px-1.5 py-0.5 rounded text-xs font-mono">File &rarr; Save as Google Slides</span> to import them perfectly.</p>
+                            <p className="font-semibold text-gray-100 mb-1">Power Tip</p>
+                            <p className="text-zinc-400 font-medium">Open PowerPoint files in Slides and select <span className="text-gray-100 bg-white/10 px-1.5 py-0.5 rounded text-xs font-mono">File &rarr; Save as Google Slides</span> to import them perfectly.</p>
                          </div>
                       </div>
                     </div>
@@ -2790,13 +2790,13 @@ This publication contains live, interactive text layouts, custom speech soundsca
               )}
 
               {uploadStep === "settings" && (
-                <div className="space-y-6 text-zinc-805">
-                  <div className="p-5 rounded-2xl border border-blue-100 bg-blue-50/20">
-                    <h4 className="font-bold flex items-center gap-2 mb-1 text-zinc-850">
-                      <Volume2 size={16} className="text-blue-600" /> Audio &
+                <div className="space-y-6 text-gray-100">
+                  <div className="p-5 rounded-2xl border border-indigo-500/20 bg-white/5">
+                    <h4 className="font-bold flex items-center gap-2 mb-1 text-gray-100">
+                      <Volume2 size={16} className="text-indigo-400" /> Audio &
                       Podcast Features
                     </h4>
-                    <p className="text-xs text-zinc-550 mb-3 font-semibold">
+                    <p className="text-xs text-zinc-400 mb-3 font-semibold">
                       Allow users to listen to this publication with an AI
                       narrator.
                     </p>
@@ -2804,20 +2804,20 @@ This publication contains live, interactive text layouts, custom speech soundsca
                       <input
                         type="checkbox"
                         defaultChecked
-                        className="w-5 h-5 rounded border-zinc-300 text-indigo-650 focus:ring-indigo-500 bg-[#0A0A0A]"
+                        className="w-5 h-5 rounded border-white/10 text-indigo-500 focus:ring-indigo-500 bg-[#0A0A0A]"
                       />
-                      <span className="text-sm font-semibold">
+                      <span className="text-sm font-semibold text-gray-100">
                         Enable Text-to-Speech Companion
                       </span>
                     </label>
                   </div>
 
-                  <div className="p-5 rounded-2xl border border-indigo-500/20 bg-indigo-900/30/10">
-                    <h4 className="font-bold flex items-center gap-2 mb-1 text-zinc-850">
+                  <div className="p-5 rounded-2xl border border-indigo-500/20 bg-white/5">
+                    <h4 className="font-bold flex items-center gap-2 mb-1 text-gray-100">
                       <Bot size={16} className="text-indigo-400" />{" "}
                       Conversational Copilot
                     </h4>
-                    <p className="text-xs text-zinc-550 mb-3 font-semibold">
+                    <p className="text-xs text-zinc-400 mb-3 font-semibold">
                       Let readers ask questions about the articles to an AI
                       assistant.
                     </p>
@@ -2825,23 +2825,23 @@ This publication contains live, interactive text layouts, custom speech soundsca
                       <input
                         type="checkbox"
                         defaultChecked
-                        className="w-5 h-5 rounded border-zinc-300 text-indigo-650 focus:ring-indigo-500 bg-[#0A0A0A]"
+                        className="w-5 h-5 rounded border-white/10 text-indigo-500 focus:ring-indigo-500 bg-[#0A0A0A]"
                       />
-                      <span className="text-sm font-semibold">
+                      <span className="text-sm font-semibold text-gray-100">
                         Enable Voice Barging Copilot
                       </span>
                     </label>
 
                     <div className="space-y-6">
-                      <div className="bg-[#050505] p-6 rounded-3xl border border-white/10/60 shadow-xs">
-                        <label className="text-[10px] font-black text-zinc-300 uppercase tracking-widest block mb-3">
+                      <div className="bg-[#0A0A0A] p-6 rounded-3xl border border-white/10 shadow-sm">
+                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3">
                           Conversational Personality
                         </label>
                         <div className="relative">
                           <select
                             value={aiPersonality}
                             onChange={(e) => setAiPersonality(e.target.value)}
-                            className="w-full bg-[#0A0A0A] border border-white/10 rounded-2xl px-5 py-3.5 text-sm font-bold text-zinc-200 focus:ring-4 focus:ring-indigo-150 focus:border-indigo-400 focus:outline-none appearance-none transition-all shadow-sm"
+                            className="w-full bg-[#050505] border border-white/10 rounded-2xl px-5 py-3.5 text-sm font-bold text-gray-100 focus:ring-4 focus:ring-[#00c896]/20 focus:border-[#00c896] focus:outline-none appearance-none transition-all shadow-sm"
                           >
                             <option>Professional Assistant</option>
                             <option>Casual Guide</option>
@@ -2849,25 +2849,25 @@ This publication contains live, interactive text layouts, custom speech soundsca
                             <option>Brand Ambassador</option>
                             <option>Technical Support</option>
                           </select>
-                          <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400">
+                          <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
                              <Settings size={18} />
                           </div>
                         </div>
                       </div>
 
-                      <div className="bg-[#050505] p-6 rounded-3xl border border-white/10/60 shadow-xs">
-                        <label className="text-[10px] font-black text-zinc-300 uppercase tracking-widest flex justify-between items-center mb-3">
+                      <div className="bg-[#0A0A0A] p-6 rounded-3xl border border-white/10 shadow-sm">
+                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest flex justify-between items-center mb-3">
                           Knowledge Directory / Context
-                          <span className="text-[10px] text-indigo-650 bg-indigo-900/30 px-2.5 py-0.5 rounded-full lowercase font-semibold">Smart indexing</span>
+                          <span className="text-[10px] text-[#00c896] bg-[#00c896]/10 px-2.5 py-0.5 rounded-full lowercase font-semibold">Smart indexing</span>
                         </label>
                         <div className="relative">
                           <textarea 
                             value={aiContext}
                             onChange={(e) => setAiContext(e.target.value)}
-                            className="w-full bg-[#0A0A0A] border border-white/10 rounded-3xl px-6 py-5 text-sm font-medium text-zinc-200 focus:ring-4 focus:ring-indigo-150 focus:border-indigo-400 focus:outline-none h-40 resize-none transition-all leading-relaxed placeholder:text-zinc-350 shadow-sm"
+                            className="w-full bg-[#050505] border border-white/10 rounded-3xl px-6 py-5 text-sm font-medium text-gray-100 focus:ring-4 focus:ring-[#00c896]/20 focus:border-[#00c896] focus:outline-none h-40 resize-none transition-all leading-relaxed placeholder:text-zinc-600 shadow-sm"
                             placeholder="e.g. Page 5: Focus on irrigation technology. Page 12: Croplan technical data. Advertiser STIHL featured on page 24..."
                           ></textarea>
-                           <div className="absolute bottom-4 right-4 pointer-events-none opacity-10 text-indigo-950">
+                           <div className="absolute bottom-4 right-4 pointer-events-none opacity-[0.03] text-white">
                              <Bot size={40} />
                            </div>
                         </div>
@@ -2920,7 +2920,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
                   </div>
 
                   <div className="text-center space-y-2">
-                    <h4 className="font-bold text-lg text-zinc-850 animate-pulse">
+                    <h4 className="font-bold text-lg text-gray-100 animate-pulse">
                       {processingPercent === 100 ? "Sync Complete!" : "Analyzing Document"}
                     </h4>
                     
@@ -2977,21 +2977,21 @@ This publication contains live, interactive text layouts, custom speech soundsca
             </div>
 
             {uploadStep !== "processing" && (
-              <div className="p-6 sm:p-8 border-t border-white/5/85 bg-[#050505] flex justify-between items-center gap-4">
+              <div className="p-6 sm:p-8 border-t border-white/5 bg-[#0A0A0A] flex justify-between items-center gap-4">
                 {uploadStep === "settings" ? (
                   <>
                     <button
                       onClick={() => setUploadStep("select")}
-                      className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-200 transition-all rounded-xl border border-white/10 cursor-pointer hover:bg-[#1A1A1A]/5"
+                      className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-gray-100 transition-all rounded-xl border border-white/10 cursor-pointer hover:bg-white/5"
                     >
                       Back
                     </button>
                     <button
                       onClick={startUpload}
-                      className="bg-indigo-650 text-white hover:bg-indigo-700 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 group cursor-pointer"
+                      className="bg-[#00c896] text-[#050505] hover:bg-[#00a87a] px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 group cursor-pointer"
                     >
+                      <Bot size={16} />
                       <span>Process & Publish</span>
-                      <Sparkles size={16} className="group-hover:rotate-12 transition-transform text-white" />
                     </button>
                   </>
                 ) : (
@@ -3000,7 +3000,7 @@ This publication contains live, interactive text layouts, custom speech soundsca
                     <button
                       onClick={() => setUploadStep("settings")}
                       disabled={!magTitle}
-                      className="bg-indigo-650 hover:bg-indigo-700 text-white px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
+                      className="bg-white hover:bg-zinc-200 text-[#050505] px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
                     >
                       <span>Next: AI Pipeline</span>
                       <Sparkles size={16} className="group-hover:translate-x-1 transition-transform" />

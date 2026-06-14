@@ -51,6 +51,9 @@ export default function AIPodcastPlayer({ magazineId, magazineTitle, onClose }: 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title: magazineTitle })
         });
+        if (!res.ok) {
+          throw new Error(`Failed to generate podcast: ${res.statusText}`);
+        }
         const data = await res.json();
         setPodcast(data);
       } catch (err) {

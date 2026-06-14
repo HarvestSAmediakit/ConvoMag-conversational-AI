@@ -8,6 +8,7 @@ interface Message {
   text: string;
   sender: 'user' | 'bot';
   timestamp: Date;
+  sources?: { id: string; content: string }[];
 }
 
 interface AIAssistantProps {
@@ -59,17 +60,29 @@ export default function AIAssistant({ magazineId, magazineTitle }: AIAssistantPr
         }),
       });
 
+      if (!res.ok) {
+        throw new Error(`Chat service error: ${res.statusText}`);
+      }
+
       const data = await res.json();
       const botMsg: Message = {
         id: (Date.now() + 1).toString(),
         text: data.answer || "I'm sorry, I couldn't process that right now.",
         sender: 'bot',
         timestamp: new Date(),
+        sources: data.citations || [],
       };
 
       setMessages(prev => [...prev, botMsg]);
     } catch (error) {
       console.error("Chat Error:", error);
+      const errorMsg: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "I encountered an error connecting to the intelligence engine. Please try again.",
+        sender: 'bot',
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMsg]);
     } finally {
       setIsLoading(false);
     }
@@ -125,6 +138,16 @@ export default function AIAssistant({ magazineId, magazineTitle }: AIAssistantPr
                         : 'bg-zinc-800 text-zinc-200 rounded-tl-none'
                     }`}>
                       {msg.text}
+                      {msg.sources && msg.sources.length > 0 && (
+                        <details className="mt-3 pt-3 border-t border-zinc-700 text-xs text-zinc-400">
+                          <summary className="cursor-pointer font-medium text-indigo-400 hover:text-indigo-300">Context Used ({msg.sources.length})</summary>
+                          <ul className="mt-2 space-y-1">
+                            {msg.sources.map((s, i) => (
+                              <li key={s.id} className="truncate" title={s.content}>{s.content.substring(0, 60)}...</li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
                     </div>
                   </div>
                 </div>

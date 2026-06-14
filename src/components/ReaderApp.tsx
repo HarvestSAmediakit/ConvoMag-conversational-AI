@@ -108,15 +108,23 @@ export default function ReaderApp() {
     try {
       const saved = localStorage.getItem(`convomag_chat_${initPub}`);
       return saved ? JSON.parse(saved) : [
-        { sender: "ai", text: `Welcome to ConvoMag AI! Ask me anything about this edition. CanvoMag features high-fidelity offline caching so both this magazine and our conversation history are preserved even if you disconnect.`, timestamp: new Date().toISOString() }
+        { sender: "ai", text: `Hello and welcome.\nI'm your ConvoMag AI assistant.\nI can answer questions, explain articles, summarize content, guide you through products, and help you discover information inside this publication.\nWhat would you like to know?`, timestamp: new Date().toISOString() }
       ];
     } catch {
       return [
-        { sender: "ai", text: `Welcome to ConvoMag AI! Ask me anything about this edition. CanvoMag features high-fidelity offline caching so both this magazine and our conversation history are preserved even if you disconnect.`, timestamp: new Date().toISOString() }
+        { sender: "ai", text: `Hello and welcome.\nI'm your ConvoMag AI assistant.\nI can answer questions, explain articles, summarize content, guide you through products, and help you discover information inside this publication.\nWhat would you like to know?`, timestamp: new Date().toISOString() }
       ];
     }
   });
   const [isOfflineMode, setIsOfflineMode] = useState(() => typeof navigator !== "undefined" ? !navigator.onLine : false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(() => {
+    return localStorage.getItem(`convomag_welcome_` + initPub) !== "done";
+  });
+
+  const handleWelcomeClose = () => {
+    setShowWelcomeModal(false);
+    localStorage.setItem(`convomag_welcome_` + initPub, "done");
+  };
 
   useEffect(() => {
     const autoAsk = searchParams.get("ask");
@@ -378,9 +386,13 @@ export default function ReaderApp() {
       if (res.ok) {
         const data = await res.json();
         setSearchResults(data.results || []);
+      } else {
+        console.error("Search failed with status:", res.status);
+        setSearchResults([]);
       }
     } catch (err) {
       console.error("Failed to perform search:", err);
+      setSearchResults([]);
     } finally {
       setIsSearching(false);
     }
@@ -463,7 +475,7 @@ export default function ReaderApp() {
   const wsRef = useRef<WebSocket | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioQueueRef = useRef<{ nextStartTime: number }>({ nextStartTime: 0 });
-  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const processorRef = useRef<AudioWorkletNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const vadStateRef = useRef({ silenceThreshold: 0.005, consecutiveSilenceChunks: 0, maxSilenceChunks: 5 });
@@ -539,6 +551,7 @@ export default function ReaderApp() {
 
       const audioCtx = new AudioContext({ sampleRate: 16000 });
       audioCtxRef.current = audioCtx;
+      await audioCtx.audioWorklet.addModule('/audio-processor.js');
       audioQueueRef.current.nextStartTime = 0;
 
       // Create an AnalyserNode for the AI voice output streams
@@ -551,39 +564,28 @@ export default function ReaderApp() {
       const source = audioCtx.createMediaStreamSource(stream);
       sourceRef.current = source;
 
-      const processor = audioCtx.createScriptProcessor(4096, 1, 1);
-      processorRef.current = processor;
+      const workletNode = new AudioWorkletNode(audioCtx, 'audio-processor', {
+        processorOptions: {
+          inputSampleRate: audioCtx.sampleRate,
+        }
+      });
+      processorRef.current = workletNode;
 
-      source.connect(processor);
-      processor.connect(audioCtx.destination);
+      source.connect(workletNode);
+      
+      workletNode.port.onmessage = (e) => {
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(e.data); // e.data is ArrayBuffer (Int16)
+        }
+      };
 
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsUrl = `${protocol}//${window.location.host}/live?context=${activePub.id}`;
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
-      processor.onaudioprocess = (e) => {
-        if (ws.readyState === WebSocket.OPEN) {
-          const channelData = e.inputBuffer.getChannelData(0);
-          
-          let sumSquares = 0;
-          for (let i = 0; i < channelData.length; i++) {
-            sumSquares += channelData[i] * channelData[i];
-          }
-          const rms = Math.sqrt(sumSquares / channelData.length);
-          const isVoiceActive = rms > vadStateRef.current.silenceThreshold;
-          
-          if (isVoiceActive) {
-            vadStateRef.current.consecutiveSilenceChunks = 0;
-          } else {
-            vadStateRef.current.consecutiveSilenceChunks++;
-          }
-          
-          if (isVoiceActive || vadStateRef.current.consecutiveSilenceChunks < vadStateRef.current.maxSilenceChunks) {
-            const base64 = pcmToBase64(channelData);
-            ws.send(JSON.stringify({ audio: base64 }));
-          }
-        }
+      ws.onopen = () => {
+        setIsConnected(true);
       };
 
       ws.onmessage = (event) => {
@@ -609,33 +611,22 @@ export default function ReaderApp() {
 
             const newSource = newAudioCtx.createMediaStreamSource(stream);
             sourceRef.current = newSource;
-            const newProcessor = newAudioCtx.createScriptProcessor(4096, 1, 1);
-            processorRef.current = newProcessor;
-            newSource.connect(newProcessor);
-            newProcessor.connect(newAudioCtx.destination);
-            newProcessor.onaudioprocess = (e) => {
-              if (wsRef.current?.readyState === WebSocket.OPEN) {
-                const channelData = e.inputBuffer.getChannelData(0);
-                
-                let sumSquares = 0;
-                for (let i = 0; i < channelData.length; i++) {
-                  sumSquares += channelData[i] * channelData[i];
+            
+            // Re-initialize Worklet
+            newAudioCtx.audioWorklet.addModule('/audio-processor.js').then(() => {
+              const newWorkletNode = new AudioWorkletNode(newAudioCtx, 'audio-processor', {
+                processorOptions: {
+                  inputSampleRate: newAudioCtx.sampleRate,
                 }
-                const rms = Math.sqrt(sumSquares / channelData.length);
-                const isVoiceActive = rms > vadStateRef.current.silenceThreshold;
-                
-                if (isVoiceActive) {
-                  vadStateRef.current.consecutiveSilenceChunks = 0;
-                } else {
-                  vadStateRef.current.consecutiveSilenceChunks++;
-                }
-                
-                if (isVoiceActive || vadStateRef.current.consecutiveSilenceChunks < vadStateRef.current.maxSilenceChunks) {
-                  const base64 = pcmToBase64(channelData);
-                  wsRef.current.send(JSON.stringify({ audio: base64 }));
-                }
-              }
-            };
+              });
+              processorRef.current = newWorkletNode;
+              newSource.connect(newWorkletNode);
+              newWorkletNode.port.onmessage = (e) => {
+                  if (wsRef.current?.readyState === WebSocket.OPEN) {
+                      wsRef.current.send(e.data);
+                  }
+              };
+            });
           }
         }
         if (msg.pageGo !== undefined) {
@@ -652,23 +643,18 @@ export default function ReaderApp() {
         }
       };
 
+      ws.onerror = (error) => {
+        console.error("WebSocket error:", error);
+        disconnectSession();
+      };
+
       ws.onclose = () => {
         disconnectSession();
       };
 
-      setIsConnected(true);
     } catch (err) {
       console.error("Failed to connect mic or websocket:", err instanceof Error ? err.message : String(err));
-      // alert("Error: Please allow microphone access to talk to the AI.");
-      // Fallback UI update for visual demo purposes if no WS
-      setIsConnected(true);
-
-      // MOCK WS behavior
-      setTimeout(() => {
-        if (!isConnected) {
-          console.log("Mock Connection established");
-        }
-      }, 500);
+      disconnectSession();
     }
   };
 
@@ -1715,6 +1701,57 @@ export default function ReaderApp() {
       <AnimatePresence>
         {isPitchOpen && (
           <InvestorPitch onClose={() => setIsPitchOpen(false)} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showWelcomeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[500] flex items-center justify-center p-6 bg-black/60 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 30 }}
+              className="bg-[#050505] border border-white/10 rounded-[32px] p-10 max-w-lg w-full text-center shadow-2xl relative overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 blur-[100px] rounded-full"></div>
+              <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">Welcome to ConvoMag AI™</h2>
+              <p className="text-xl text-indigo-400 font-serif mb-8 italic">Every Publication Has A Voice.</p>
+              
+              <p className="text-zinc-400 mb-8 font-medium">What would you like to explore today?</p>
+              
+              <div className="flex flex-col gap-4">
+                <button 
+                  onClick={() => {
+                    handleWelcomeClose();
+                    setIsPodcastModeOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-3 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 py-4 rounded-2xl font-bold tracking-wide transition-all"
+                >
+                  <Mic size={20} /> Start Talking
+                </button>
+                <button 
+                  onClick={() => {
+                    handleWelcomeClose();
+                    setIsChatOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-3 bg-[#0A0A0A] border border-white/10 hover:border-indigo-500/50 hover:bg-[#1A1A1A] text-white py-4 rounded-2xl font-bold tracking-wide transition-all"
+                >
+                  <MessageSquare size={20} /> Ask A Question
+                </button>
+              </div>
+              <button 
+                  onClick={handleWelcomeClose}
+                  className="mt-8 text-xs text-zinc-500 hover:text-white uppercase tracking-widest font-bold transition-colors"
+                >
+                  Skip for now
+              </button>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 

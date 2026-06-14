@@ -43,7 +43,14 @@ export default function Login() {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (e) {
+        throw new Error(`Server returned non-JSON response (status ${res.status}): ${text.substring(0, 50)}...`);
+      }
+
       if (!res.ok) {
         throw new Error(data.error || 'Authentication process failed.');
       }

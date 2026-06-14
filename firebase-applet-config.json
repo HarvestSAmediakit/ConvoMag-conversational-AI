@@ -1,10 +1,10 @@
 {
-  "projectId": "remixed-project-id",
-  "appId": "remixed-app-id",
-  "apiKey": "remixed-api-key",
-  "authDomain": "remixed-auth-domain",
-  "firestoreDatabaseId": "remixed-firestore-database-id",
-  "storageBucket": "remixed-storage-bucket",
-  "messagingSenderId": "remixed-messaging-sender-id",
-  "measurementId": "remixed-measurement-id"
+  "projectId": "lens-44683",
+  "appId": "1:542531953011:web:a343df19bb63c5c5be6506",
+  "apiKey": "AIzaSyBc9AC8FFwfAwD2Tr31nAt8qDW96erCBpA",
+  "authDomain": "lens-44683.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-f833fa6d-bd6d-45ac-bab6-af6811900b08",
+  "storageBucket": "lens-44683.firebasestorage.app",
+  "messagingSenderId": "542531953011",
+  "measurementId": "G-PRZ3ZFBSP6"
 }

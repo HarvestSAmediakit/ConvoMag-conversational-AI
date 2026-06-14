@@ -35,3 +35,30 @@ export async function logAction(params: {
     console.error('Audit Logging Failed:', error);
   }
 }
+
+export async function logGeminiCall(params: {
+  tenantId: string;
+  userId?: string;
+  model: string;
+  prompt: any;
+  response: any;
+  statusCode: number;
+}) {
+  try {
+    const { tenantId, userId, model, prompt, response, statusCode } = params;
+    
+    await logAction({
+      tenantId,
+      userId,
+      action: 'GEMINI_API_CALL',
+      metadata: {
+        model,
+        prompt: JSON.stringify(prompt).substring(0, 500),
+        usage: response.usageMetadata,
+        statusCode,
+      },
+    });
+  } catch (error) {
+    console.error('Gemini Audit Logging Failed:', error);
+  }
+}

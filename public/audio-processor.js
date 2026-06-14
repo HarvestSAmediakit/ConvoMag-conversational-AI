@@ -1,13 +1,17 @@
 /**
- * Minimal Audio Processor Worklet with VAD
- * Converts Float32 PCM (Browser) to Int16 PCM (Live API)
+ * Minimal Audio Processor Worklet with VAD and Resampling
+ * Converts Float32 PCM (48kHz/any) to Int16 PCM (16kHz) for Live API
  */
 class AudioProcessor extends AudioWorkletProcessor {
-  constructor() {
+  constructor(options) {
     super();
-    this.silenceThreshold = 0.005; // Adjustable threshold for noise gate/VAD
+    this.silenceThreshold = 0.005;
     this.consecutiveSilenceChunks = 0;
-    this.maxSilenceChunks = 5; // Send a few trailing silent chunks to avoid abrupt cutoffs
+    this.maxSilenceChunks = 5;
+    
+    this.inputSampleRate = options.processorOptions.inputSampleRate || 48000;
+    this.targetSampleRate = 16000;
+    this.resampleRatio = this.inputSampleRate / this.targetSampleRate;
   }
 
   process(inputs) {
@@ -16,14 +20,24 @@ class AudioProcessor extends AudioWorkletProcessor {
 
     const channelData = input[0];
     
-    // Calculate RMS energy of the current chunk
-    let sumSquares = 0;
-    for (let i = 0; i < channelData.length; i++) {
-        sumSquares += channelData[i] * channelData[i];
+    // 1. Resample to 16kHz
+    const resampledData = new Float32Array(Math.floor(channelData.length / this.resampleRatio));
+    for (let i = 0; i < resampledData.length; i++) {
+        // Simple linear interpolation
+        const sourceIndex = i * this.resampleRatio;
+        const index0 = Math.floor(sourceIndex);
+        const index1 = Math.min(index0 + 1, channelData.length - 1);
+        const fraction = sourceIndex - index0;
+        resampledData[i] = channelData[index0] * (1 - fraction) + channelData[index1] * fraction;
     }
-    const rms = Math.sqrt(sumSquares / channelData.length);
+
+    // 2. VAD logic on resampled data
+    let sumSquares = 0;
+    for (let i = 0; i < resampledData.length; i++) {
+        sumSquares += resampledData[i] * resampledData[i];
+    }
+    const rms = Math.sqrt(sumSquares / resampledData.length);
     
-    // Voice Activity Detection logic
     let isVoiceActive = rms > this.silenceThreshold;
     
     if (isVoiceActive) {
@@ -32,17 +46,12 @@ class AudioProcessor extends AudioWorkletProcessor {
       this.consecutiveSilenceChunks++;
     }
 
-    // Only transmit if voice is active or within the trailing silence window
     if (isVoiceActive || this.consecutiveSilenceChunks < this.maxSilenceChunks) {
-      const int16Buffer = new Int16Array(channelData.length);
-      
-      for (let i = 0; i < channelData.length; i++) {
-          // Clamp and scale to Int16
-          const s = Math.max(-1, Math.min(1, channelData[i]));
+      const int16Buffer = new Int16Array(resampledData.length);
+      for (let i = 0; i < resampledData.length; i++) {
+          const s = Math.max(-1, Math.min(1, resampledData[i]));
           int16Buffer[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
       }
-      
-      // Send to main thread
       this.port.postMessage(int16Buffer.buffer, [int16Buffer.buffer]);
     }
 
